@@ -1,0 +1,17 @@
+{
+  "name": "เปียโนคีย์บอร์ด · Keyboard Piano",
+  "short_name": "Piano",
+  "description": "เล่นเปียโนด้วยคีย์บอร์ดคอมพิวเตอร์ จอสัมผัส หรือคีย์บอร์ด MIDI",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#14161c",
+  "theme_color": "#14161c",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}

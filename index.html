@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <title>เปียโนคีย์บอร์ด · Keyboard Piano</title>
+  <meta name="description" content="เล่นเปียโนด้วยคีย์บอร์ดคอมพิวเตอร์ จอสัมผัส หรือคีย์บอร์ด MIDI ใช้งานออฟไลน์ได้">
+  <meta name="theme-color" content="#14161c">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="bar">
+    <div class="brand"><span class="logo" aria-hidden="true">🎹</span><span data-i18n="title">เปียโน</span></div>
+
+    <div class="controls">
+      <div class="group" role="group" aria-label="octave">
+        <button id="octDown" class="btn icon" aria-label="Octave down">◀</button>
+        <div class="oct"><small data-i18n="octave">อ็อกเทฟ</small><b id="octLabel">C3</b></div>
+        <button id="octUp" class="btn icon" aria-label="Octave up">▶</button>
+      </div>
+
+      <button id="sustainBtn" class="btn pill" aria-pressed="false">
+        <span class="dot"></span><span data-i18n="sustain">ค้างเสียง</span>
+      </button>
+
+      <label class="group vol">
+        <span aria-hidden="true">🔊</span>
+        <input id="volume" type="range" min="0" max="100" value="80" aria-label="Volume">
+      </label>
+
+      <button id="midiBtn" class="btn pill" title="">
+        <span class="dot"></span><span>MIDI</span>
+      </button>
+
+      <button id="installBtn" class="btn pill" hidden data-i18n="install">ติดตั้งแอป</button>
+      <button id="langBtn" class="btn pill lang" aria-label="Language">EN</button>
+    </div>
+  </header>
+
+  <main class="stage">
+    <div id="status" class="status" aria-live="polite"></div>
+    <div id="keys" class="keys" aria-label="Piano keys"></div>
+    <p class="hint" id="hint"></p>
+  </main>
+
+  <footer class="foot">
+    <span id="offline" class="offline"></span>
+    <span id="latency"></span>
+    <span class="credit">Piano samples: Salamander Grand (CC-BY 3.0, Alexander Holm)</span>
+  </footer>
+
+  <div id="start" class="start">
+    <button id="startBtn" class="start-card">
+      <div class="start-icon">🎹</div>
+      <div class="start-title" data-i18n="startTitle">แตะเพื่อเริ่มเล่น</div>
+      <div class="start-sub" data-i18n="startSub">หรือกดปุ่มใดก็ได้บนคีย์บอร์ด</div>
+      <div class="progress"><div id="progressBar"></div></div>
+      <div class="start-load" id="loadText"></div>
+    </button>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
