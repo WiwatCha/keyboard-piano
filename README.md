@@ -8,10 +8,8 @@ Play piano in the browser with your computer keyboard, a touch screen or any MID
 
 | ปุ่ม / Key | ทำอะไร / Action |
 |---|---|
-| `Z X C V B N M` | โน้ตขาวอ็อกเทฟล่าง (C–B) / white keys, lower octave |
-| `S D G H J` | คีย์ดำอ็อกเทฟล่าง / black keys, lower octave |
-| `Q W E R T Y U I O P [ ]` | โน้ตขาวอ็อกเทฟบน / white keys, upper octave |
-| `2 3 5 6 7 9 0 =` | คีย์ดำอ็อกเทฟบน / black keys, upper octave |
+| `A S D F G H J K L ; '` `Enter` | คีย์ขาว E3–B4 (**H = Middle C**) / white keys E3–B4 (**H = middle C**) |
+| `Q E R T U I P [ ]` | คีย์ดำ อยู่ระหว่างคีย์ขาวเหมือนเปียโนจริง (`W` `Y` `O` = ช่องว่าง) / black keys, placed between the whites like a real piano (`W` `Y` `O` are the gaps) |
 | `←` `→` | เลื่อนอ็อกเทฟ / shift octave |
 | `Space` (กดค้าง / hold) | แป้นค้างเสียง / sustain pedal |
 

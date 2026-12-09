@@ -134,3 +134,5 @@ button { font: inherit; color: inherit; }
   .hint { display: none; }
   .foot { display: none; }
 }
+.nn.mid { color: var(--accent); font-weight: 700; }
+.nn.mid::after { content: " ●"; font-size: 8px; vertical-align: middle; }

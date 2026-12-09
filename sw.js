@@ -1,5 +1,5 @@
 /* Offline support: cache everything on install, serve cache-first. Bump VERSION on each release. */
-const VERSION = 'piano-v1';
+const VERSION = 'piano-v2';
 const ASSETS = [
   './', 'index.html', 'style.css', 'app.js', 'manifest.webmanifest',
   'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png',

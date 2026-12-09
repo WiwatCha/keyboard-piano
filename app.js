@@ -9,7 +9,7 @@
       title: 'เปียโน', octave: 'อ็อกเทฟ', sustain: 'ค้างเสียง', install: 'ติดตั้งแอป',
       startTitle: 'แตะเพื่อเริ่มเล่น', startSub: 'หรือกดปุ่มใดก็ได้บนคีย์บอร์ด',
       loading: (p) => `กำลังโหลดเสียงเปียโน… ${p}%`, loaded: 'เสียงพร้อมแล้ว',
-      hint: 'แถวล่าง <kbd>Z</kbd>–<kbd>M</kbd> = โน้ตต่ำ · แถวบน <kbd>Q</kbd>–<kbd>U</kbd> = โน้ตสูง · ปุ่มตัวเลข/แถว <kbd>S D G H J</kbd> = คีย์ดำ<br>' +
+      hint: 'คีย์ขาว = แถว <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> … <kbd>L</kbd> <kbd>;</kbd> <kbd>\'</kbd> · <kbd>H</kbd> = Middle C · คีย์ดำ = แถว <kbd>Q</kbd> <kbd>E</kbd> <kbd>R</kbd> <kbd>T</kbd> <kbd>U</kbd> <kbd>I</kbd> <kbd>P</kbd> <kbd>[</kbd> <kbd>]</kbd><br>' +
             '<kbd>←</kbd> <kbd>→</kbd> เปลี่ยนอ็อกเทฟ · กด <kbd>Space</kbd> ค้างไว้ = ค้างเสียง (เหมือนแป้นเหยียบ)',
       hintTouch: 'แตะหรือลากนิ้วบนคีย์เพื่อเล่น · ใช้ ◀ ▶ เปลี่ยนอ็อกเทฟ',
       rotate: 'หมุนจอเป็นแนวนอนจะเล่นได้สะดวกขึ้น',
@@ -25,7 +25,7 @@
       title: 'Piano', octave: 'Octave', sustain: 'Sustain', install: 'Install app',
       startTitle: 'Tap to start playing', startSub: 'or press any key on your keyboard',
       loading: (p) => `Loading piano sound… ${p}%`, loaded: 'Sound ready',
-      hint: 'Bottom row <kbd>Z</kbd>–<kbd>M</kbd> = low notes · Top row <kbd>Q</kbd>–<kbd>U</kbd> = high notes · Number row / <kbd>S D G H J</kbd> = black keys<br>' +
+      hint: 'White keys = <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> … <kbd>L</kbd> <kbd>;</kbd> <kbd>\'</kbd> row · <kbd>H</kbd> = middle C · Black keys = <kbd>Q</kbd> <kbd>E</kbd> <kbd>R</kbd> <kbd>T</kbd> <kbd>U</kbd> <kbd>I</kbd> <kbd>P</kbd> <kbd>[</kbd> <kbd>]</kbd> row<br>' +
             '<kbd>←</kbd> <kbd>→</kbd> change octave · Hold <kbd>Space</kbd> = sustain pedal',
       hintTouch: 'Tap or slide your finger across the keys · Use ◀ ▶ to change octave',
       rotate: 'Turn your screen sideways for more keys',
@@ -184,16 +184,18 @@
   }
 
   /* ---------------- on-screen keys ---------------- */
-  const LOWER = ['KeyZ', 'KeyS', 'KeyX', 'KeyD', 'KeyC', 'KeyV', 'KeyG', 'KeyB', 'KeyH', 'KeyN', 'KeyJ', 'KeyM', 'Comma', 'KeyL', 'Period', 'Semicolon', 'Slash'];
-  const UPPER = ['KeyQ', 'Digit2', 'KeyW', 'Digit3', 'KeyE', 'KeyR', 'Digit5', 'KeyT', 'Digit6', 'KeyY', 'Digit7', 'KeyU', 'KeyI', 'Digit9', 'KeyO', 'Digit0', 'KeyP', 'BracketLeft', 'Equal', 'BracketRight'];
-  const CODE_LABEL = { Comma: ',', Period: '.', Semicolon: ';', Slash: '/', BracketLeft: '[', BracketRight: ']', Equal: '=' };
-  const label = (code) => CODE_LABEL[code] || code.replace(/^Key|^Digit/, '');
-  const codeOffset = new Map();
-  LOWER.forEach((c, i) => codeOffset.set(c, i));
-  UPPER.forEach((c, i) => codeOffset.set(c, 12 + i));
+  // Piano-like layout: home row = white keys (H = middle C), row above = black keys sitting between them.
+  // W, Y and O stay silent: they are the gaps where a real piano has no black key (E–F and B–C).
+  const KEYMAP = {
+    KeyA: -8, KeyS: -7, KeyD: -5, KeyF: -3, KeyG: -1, KeyH: 0, KeyJ: 2, KeyK: 4, KeyL: 5, Semicolon: 7, Quote: 9, Enter: 11, // E3 … B4
+    KeyQ: -9, KeyE: -6, KeyR: -4, KeyT: -2, KeyU: 1, KeyI: 3, KeyP: 6, BracketLeft: 8, BracketRight: 10,                   // D♯3 … A♯4
+  };
+  const CODE_LABEL = { Semicolon: ';', Quote: "'", Enter: '↵', BracketLeft: '[', BracketRight: ']' };
+  const label = (code) => CODE_LABEL[code] || code.replace(/^Key/, '');
+  const codeOffset = new Map(Object.entries(KEYMAP));
 
-  const MIN_BASE = 24, MAX_BASE = 72; // C1..C5
-  let base = store.get('base', 48);     // C3
+  const MIN_BASE = 36, MAX_BASE = 84; // note on H: C2..C6
+  let base = store.get('midC', 60);     // H = middle C (C4)
   const isBlack = (n) => [1, 3, 6, 8, 10].includes(n % 12);
   const NAMES = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'];
   const noteName = (n) => NAMES[n % 12] + (Math.floor(n / 12) - 1);
@@ -212,10 +214,13 @@
     const W = whiteCountForWidth();
     const notes = [];
     let whites = 0;
-    for (let n = base; whites < W && n <= 108; n++) { notes.push(n); if (!isBlack(n)) whites++; }
+    // start so the mapped keys (E below … B above H) sit in the middle of what fits on screen
+    const whitesDown = (n, k) => { while (k > 0) { n--; if (!isBlack(n)) k--; } return n; };
+    // mapped whites run E (A key) … B (Enter) = 12 keys; centre them, or start near H on small screens
+    const first = W >= 12 ? whitesDown(base - 8, Math.floor((W - 12) / 2)) : W >= 8 ? base - 5 : base;
+    for (let n = first; whites < W && n <= 108; n++) { notes.push(n); if (!isBlack(n)) whites++; }
     const labels = new Map();
-    for (const c of UPPER) { const n = base + codeOffset.get(c); if (!labels.has(n)) labels.set(n, label(c)); }
-    for (const c of LOWER) { const n = base + codeOffset.get(c); if (!labels.has(n)) labels.set(n, label(c)); }
+    for (const [c, off] of codeOffset) labels.set(base + off, label(c));
 
     keysEl.textContent = '';
     keyEls.clear();
@@ -226,7 +231,7 @@
       el.className = 'key ' + (isBlack(n) ? 'black' : 'white');
       el.dataset.note = n;
       const kl = labels.get(n);
-      el.innerHTML = (kl ? `<span class="kl">${kl}</span>` : '') + (n % 12 === 0 ? `<span class="nn">${noteName(n)}</span>` : '');
+      el.innerHTML = (kl ? `<span class="kl">${kl}</span>` : '') + (n % 12 === 0 ? `<span class="nn${n === base ? ' mid' : ''}">${noteName(n)}</span>` : '');
       if (isBlack(n)) { el.style.left = `calc(${wi * ww}% - ${ww * 0.31}% + 2px)`; el.style.width = `${ww * 0.62}%`; }
       else wi++;
       if (downNotes.has(n)) el.classList.add('down');
@@ -245,7 +250,7 @@
   function shiftOctave(d) {
     const nb = Math.max(MIN_BASE, Math.min(MAX_BASE, base + d * 12));
     if (nb === base) return;
-    base = nb; store.set('base', base); render();
+    base = nb; store.set('midC', base); render();
   }
 
   /* ---------------- computer keyboard ---------------- */
